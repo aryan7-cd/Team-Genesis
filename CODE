@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Compass - Your AI College Assistant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -250px;
+            left: -250px;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -200px;
+            right: -200px;
+            animation: float 15s infinite ease-in-out reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(100px, -50px) rotate(120deg); }
+            66% { transform: translate(-50px, 100px) rotate(240deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            width: 100%;
+            max-width: 1000px;
+            height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .compass-icon {
+            font-size: 42px;
+            animation: spin 3s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .features {
+            display: flex;
+            gap: 12px;
+            padding: 20px 30px;
+            background: linear-gradient(to bottom, #f8f9fa, #ffffff);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #667eea;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: left 0.4s;
+            z-index: -1;
+        }
+
+        .feature-btn:hover::before {
+            left: 0;
+        }
+
+        .feature-btn:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: linear-gradient(to bottom, #fafbfc, #f5f6fa);
+            position: relative;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            animation: messageSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .avatar.bot {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .avatar.user {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 18px 22px;
+            border-radius: 20px;
+            line-height: 1.7;
+            font-size: 15px;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .message-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .source-citation {
+            margin-top: 12px;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 100%);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 18px;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .typing-indicator span {
+            height: 12px;
+            width: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 3px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .input-container {
+            padding: 25px 30px;
+            background: white;
+            border-top: 1px solid rgba(102, 126, 234, 0.1);
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 16px 22px;
+            border: 2px solid #e8eaf6;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+            background: #fafbfc;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        #sendBtn {
+            padding: 16px 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 15px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #sendBtn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        #sendBtn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        #sendBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendBtn:active {
+            transform: translateY(-1px);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .welcome-message h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .capabilities {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .capability-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .capability-item:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(5px);
+        }
+
+        .quick-questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .quick-question {
+            padding: 18px 20px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-question::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: left 0.4s;
+            z-index: 0;
+        }
+
+        .quick-question span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-question:hover::before {
+            left: 0;
+        }
+
+        .quick-question:hover {
+            color: white;
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .summary-box, .alert-box {
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 12px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+            border: 2px solid #ffc107;
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.2);
+        }
+
+        .summary-box h4 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .summary-box ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .summary-box ul li {
+            margin-bottom: 8px;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            border: 2px solid #17a2b8;
+            box-shadow: 0 6px 20px rgba(23, 162, 184, 0.2);
+        }
+
+        .alert-box h4 {
+            color: #0c5460;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .alert-box ul {
+            margin-left: 20px;
+            color: #0c5460;
+        }
+
+        .alert-box ul li {
+            margin-bottom: 8px;
+        }
+
+        .stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .capabilities {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-questions {
+                grid-template-columns: 1fr;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>
+                    <span class="compass-icon">🧭</span>
+                    Campus Compass
+                </h1>
+                <p>Your intelligent AI-powered guide to college policies & information</p>
+                <div class="stats-badge">
+                    <span>⚡</span>
+                    <span>Powered by Advanced RAG Technology</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <button class="feature-btn" onclick="showSummary()">📋 Policy Summary</button>
+            <button class="feature-btn" onclick="showAlerts()">🔔 Academic Alerts</button>
+            <button class="feature-btn" onclick="showMultiDoc()">🔗 Multi-Doc Query</button>
+            <button class="feature-btn" onclick="clearChat()">🗑️ Clear Chat</button>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <h3>👋 Welcome to Campus Compass!</h3>
+                <p>I'm your AI assistant trained on official college documents. I provide accurate, cited answers from verified sources.</p>
+                <div class="capabilities">
+                    <div class="capability-item">
+                        <span>📚</span>
+                        <span>Library Policies</span>
+                    </div>
+                    <div class="capability-item">
+                        <span>📅</span>
+                        <span>Academic Calendar</span>
+                    </div>
+                    <div class="capability-item">
+                        <span>💰</span>
+                        <span>Fee Structures</span>
+                    </div>
+                    <div class="capability-item">
+                        <span>🏠</span>
+                        <span>Hostel Rules</span>
+                    </div>
+                    <div class="capability-item">
+                        <span>📝</span>
+                        <span>Exam Guidelines</span>
+                    </div>
+                    <div class="capability-item">
+                        <span>⚖️</span>
+                        <span>Academic Integrity</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-questions">
+                <div class="quick-question" onclick="askQuestion('What is the fine for late library books?')">
+                    <span>📚 Library Late Fines</span>
+                </div>
+                <div class="quick-question" onclick="askQuestion('What is the last day to drop a course and what is the financial penalty?')">
+                    <span>📅 Course Drop Info</span>
+                </div>
+                <div class="quick-question" onclick="askQuestion('What are the hostel visiting hours?')">
+                    <span>🏠 Hostel Regulations</span>
+                </div>
+                <div class="quick-question" onclick="askQuestion('When is the next semester registration?')">
+                    <span>📝 Registration Dates</span>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="userInput" 
+                placeholder="Ask about college policies, deadlines, fees, regulations..."
+                onkeypress="handleKeyPress(event)"
+            >
+            <button id="sendBtn" onclick="sendMessage()">Send 📤</button>
+        </div>
+    </div>
+
+    <script>
+        const knowledgeBase = {
+            library: {
+                content: "Library late fines are ₹3 per day for regular books, ₹3 per day for reference books, and ₹3 per day for reserved books. Their is no maximum fined caped. In today date we don't have online support for the renew for books but we have a online support for which it will save time to get the correct location of the books.",
+                source: "Student Handbook 2025, Section 4.2, Page 42"
+            },
+            courses: {
+                content: "The last day to drop a course without academic penalty is the end of Week 4 of the semester (September 25, 2025 for Fall semester). Courses dropped after this date will show as 'W' on transcript. No refund is provided for courses dropped after Week 2. Financial penalty: ₹500 per day.",
+                source: "Academic Calendar 2025 & Fee Structure Document, Pages 12, 28"
+            },
+            hostel: {
+                content: "Hostel visiting hours for fresher students are 6:00 AM to 10:00 PM on weekdays and weekends and for sophomore 24/7 available. All visitors must register at the security desk with valid ID. Curfew timing is the time period before which the anti-ragging period ends.",
+                source: "Hostel Regulations 2025, Section 3.1, Page 8"
+            },
+            registration: {
+                content: "Spring 2026 semester registration opens on December 31, 2025 and closes on January 4, 2026. There is no separate registration for senior and sophomore. Late registration fee of ₹500 applies after January 4.",
+                source: "Academic Calendar 2025-2026, Page 5"
+            },
+            fees: {
+                content: "Tuition fees for undergraduate programs: ₹100,000 per semester. Hostel fees : ₹8,000 per semester. Hostel establishment fees : ₹ 8,000 per semester. Mess charges: ₹20,000 per semester. Academic activity : ₹15,000 per semester. Payment deadlines: First installment by course registration date, second installment by mid-semester (Week 1).",
+                source: "Fee Structure 2025, Pages 2-4"
+            },
+            
+            examinations: {
+                content: "Mid-semester exams: Week 6-7 of semester. End-semester exams: Week 12-13. Students must carry college ID card and exam hall ticket or if they don't ID card and exam hall so they must have library card or Aadhar card. Electronic devices not allowed except approved calculators. Cheating results in immediate failure and disciplinary action. There is no Re-examination fee. Grace marks not awarded,but  it totaly depends on professor and how you are attentive to the lecture and you full fill the criteria of 75% attendence which is mandotatry.",
+                source: "Examination Guidelines 2025, Pages 1-5"
+            }
+        };
+
+        function getRelevantContext(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            if (lowerQuestion.includes('drop') && lowerQuestion.includes('course')) {
+                if (lowerQuestion.includes('penalty') || lowerQuestion.includes('fine') || lowerQuestion.includes('fee')) {
+                    return {
+                        content: knowledgeBase.courses.content,
+                        source: knowledgeBase.courses.source,
+                        multiSource: true
+                    };
+                }
+                return knowledgeBase.courses;
+            }
+            
+            if (lowerQuestion.includes('library') || lowerQuestion.includes('book') || lowerQuestion.includes('fine')) {
+                return knowledgeBase.library;
+            }
+            
+            if (lowerQuestion.includes('hostel') || lowerQuestion.includes('visiting') || lowerQuestion.includes('curfew')) {
+                return knowledgeBase.hostel;
+            }
+            
+            if (lowerQuestion.includes('registration') || lowerQuestion.includes('enroll')) {
+                return knowledgeBase.registration;
+            }
+            
+            if (lowerQuestion.includes('fee') || lowerQuestion.includes('tuition') || lowerQuestion.includes('payment')) {
+                return knowledgeBase.fees;
+            }
+            
+            
+            if (lowerQuestion.includes('exam') || lowerQuestion.includes('test')) {
+                return knowledgeBase.examinations;
+            }
+            
+            return null;
+        }
+
+        function generateAnswer(question, context) {
+            if (!context) {
+                return {
+                    answer: "I apologize, but I couldn't find specific information about that in our official documents. Could you please rephrase your question or ask about:\n\n• Library policies\n• Course registration and deadlines\n• Fee structures\n• Hostel regulations\n• Examination guidelines\n• Academic integrity policies",
+                    source: null
+                };
+            }
+            
+            const lowerQuestion = question.toLowerCase();
+            let answer = context.content;
+            
+            if (lowerQuestion.includes('when')) {
+                answer = `Based on our official documents: ${answer}`;
+            } else if (lowerQuestion.includes('what')) {
+                answer = `Here's what I found: ${answer}`;
+            } else if (lowerQuestion.includes('how')) {
+                answer = `Let me explain: ${answer}`;
+            } else {
+                answer = `According to our records: ${answer}`;
+            }
+            
+            return {
+                answer: answer,
+                source: context.source
+            };
+        }
+
+        function addMessage(text, isUser, source = null, isSpecial = false) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${isUser ? 'user' : 'bot'}`;
+            avatar.textContent = isUser ? '👤' : '🤖';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            
+            if (isSpecial) {
+                content.innerHTML = text;
+            } else {
+                content.textContent = text;
+                
+                if (source) {
+                    const citation = document.createElement('div');
+                    citation.className = 'source-citation';
+                    citation.innerHTML = `<strong>📎 Source:</strong> ${source}`;
+                    content.appendChild(citation);
+                }
+            }
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            chatContainer.appendChild(messageDiv);
+            
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+            document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            addMessage(question, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            document.getElementById('sendBtn').disabled = true;
+            
+            setTimeout(() => {
+                const context = getRelevantContext(question);
+                const response = generateAnswer(question, context);
+                
+                hideTypingIndicator();
+                addMessage(response.answer, false, response.source);
+                document.getElementById('sendBtn').disabled = false;
+            }, 1500);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function showSummary() {
+            const summaryHTML = `
+                <strong>📋 College Plagiarism Policy Summary</strong>
+                <div class="summary-box">
+                    <h4>🎯 Key Points:</h4>
+                    <ul>
+                        <li><strong>Definition:</strong> Using others' work without proper citation</li>
+                        <li><strong>1st Offense:</strong> Zero grade on assignment + mandatory academic integrity workshop</li>
+                        <li><strong>2nd Offense:</strong> Course failure + one semester academic probation</li>
+                        <li><strong>3rd Offense:</strong> Suspension or expulsion from college</li>
+                        <li><strong>Detection Tool:</strong> Turnitin required for all submissions</li>
+                        <li><strong>Acceptable Limit:</strong> Similarity index must be below 20%</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-size: 13px; font-weight: 600;"><strong>📖 Source:</strong> Student Handbook 2025, Section 7.4, Pages 67-69</p>
+                </div>
+            `;
+            addMessage(summaryHTML, false, null, true);
+        }
+
+        function showAlerts() {
+            const alertHTML = `
+                <strong>🔔 Upcoming Academic Deadlines & Alerts</strong>
+                <div class="alert-box">
+                    <h4>⏰ Important Dates:</h4>
+                    <ul>
+                        <li><strong>Nov 15, 2025:</strong> Spring 2026 registration opens (Senior students)</li>
+                        <li><strong>Nov 20, 2025:</strong> Junior student registration begins</li>
+                        <li><strong>Nov 23, 2025:</strong> Sophomore registration window opens</li>
+                        <li><strong>Nov 25, 2025:</strong> Freshman registration starts</li>
+                        <li><strong>Nov 30, 2025:</strong> Final registration deadline (₹1,000 late fee applies after this date)</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-size: 13px; font-weight: 600;">💡 Pro Tip: Register early to avoid late fees and get your preferred course sections!</p>
+                </div>
+            `;
+            addMessage(alertHTML, false, null, true);
+        }
+
+        function showMultiDoc() {
+            askQuestion('What is the last day to drop a course and what is the financial penalty?');
+        }
+
+        function clearChat() {
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML = `
+                <div class="welcome-message">
+                    <h3>👋 Welcome Back!</h3>
+                    <p>Chat cleared! I'm ready to help you with any college-related questions. What would you like to know?</p>
+                    <div class="capabilities">
+                        <div class="capability-item">
+                            <span>📚</span>
+                            <span>Library Policies</span>
+                        </div>
+                        <div class="capability-item">
+                            <span>📅</span>
+                            <span>Academic Calendar</span>
+                        </div>
+                        <div class="capability-item">
+                            <span>💰</span>
+                            <span>Fee Structures</span>
+                        </div>
+                        <div class="capability-item">
+                            <span>🏠</span>
+                            <span>Hostel Rules</span>
+                        </div>
+                        <div class="capability-item">
+                            <span>📝</span>
+                            <span>Exam Guidelines</span>
+                        </div>
+                        <div class="capability-item">
+                            <span>⚖️</span>
+                            <span>Academic Integrity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-questions">
+                    <div class="quick-question" onclick="askQuestion('What is the fine for late library books?')">
+                        <span>📚 Library Late Fines</span>
+                    </div>
+                    <div class="quick-question" onclick="askQuestion('What is the last day to drop a course and what is the financial penalty?')">
+                        <span>📅 Course Drop Info</span>
+                    </div>
+                    <div class="quick-question" onclick="askQuestion('What are the hostel visiting hours?')">
+                        <span>🏠 Hostel Regulations</span>
+                    </div>
+                    <div class="quick-question" onclick="askQuestion('When is the next semester registration?')">
+                        <span>📝 Registration Dates</span>
+                    </div>
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
